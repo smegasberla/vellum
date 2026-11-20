@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vellum UI Studio — Pure C99 Declarative UI Framework (WASM)</title>
+  <style>
+    @font-face {
+      font-family: 'Inter';
+      src: url('./fonts/Inter-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('./fonts/Inter-Italic.otf') format('opentype');
+      font-weight: 400;
+      font-style: italic;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('./fonts/Inter-Medium.otf') format('opentype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('./fonts/Inter-SemiBold.otf') format('opentype');
+      font-weight: 600;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('./fonts/Inter-Bold.otf') format('opentype');
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('./fonts/JetBrainsMono-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('./fonts/JetBrainsMono-Medium.ttf') format('truetype');
+      font-weight: 500;
+      font-style: normal;
+      font-display: block;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #F6F8FB;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    canvas#vellum {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- UI/layout run in C99 WebAssembly; the browser host rasterizes its command stream and presents it here -->
+  <canvas id="vellum" tabindex="0"></canvas>
+  <script type="module">
+    import { mountVellumWebGPU } from './vellum_webgpu.js';
+    const canvas = document.getElementById('vellum');
+    mountVellumWebGPU(canvas, './showcase.wasm', { theme: 0 }).catch((err) => {
+      console.error('Vellum WASM boot error:', err);
+    });
+  </script>
+</body>
+</html>
