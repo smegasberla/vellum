@@ -26,6 +26,7 @@ typedef struct { char name[64]; float volume; bool dark; int count; } app_state;
 
 static void on_frame(ui_ctx *ctx, void *ud) {
     app_state *s = (app_state *)ud;
+    (void)ctx;
 
     UI_COL(.width = UI_FILL, .height = UI_FILL, .bg = ui_get_theme()->bg_canvas,
            .align = UI_ALIGN_CENTER, .justify = UI_JUSTIFY_CENTER, .padding = UI_PAD_ALL(32)) {
@@ -39,14 +40,14 @@ static void on_frame(ui_ctx *ctx, void *ud) {
             }
 
             ui_input_ex("name", s->name, sizeof(s->name),
-                        .placeholder = "Your name...", .leading_icon = UI_ICON_USER, .clearable = true);
+                        .placeholder = "Your name...", .icon = UI_ICON_USERS, .clearable = true);
             ui_slider_ex("vol", &s->volume, 0.0f, 100.0f, .label = "Master Volume", .fmt = "%.0f%%");
 
             UI_ROW(.width = UI_FILL, .justify = UI_JUSTIFY_END, .gap = 10) {
-                if (ui_button_ex("Reset", .variant = UI_VAR_OUTLINE)) s->count = 0;
+                if (ui_button_ex("Reset", .variant = UI_BTN_OUTLINE)) s->count = 0;
                 if (ui_button_ex("Trigger Toast", .icon = UI_ICON_SPARKLES)) {
                     s->count++;
-                    ui_toast(UI_VAR_SUCCESS, "Saved!", "Clicked %d time(s).", s->count);
+                    ui_toast(UI_VAR_SUCCESS, "Saved!", ui_fmt("Clicked %d time(s).", s->count));
                 }
             }
         }
@@ -82,9 +83,9 @@ int main(void) {
 
 ### 3. Design Tokens, Themes & Spring Animations (`src/vl_style.c`, `src/vl_anim.c`)
 - **5 Built-In Themes**: *Daylight* (cool slate + indigo), *Obsidian* (layered dark), *Atelier Paper* (warm editorial cream + terracotta), *Fjord* (Nordic dark sapphire + sky), and *Botanical* (deep forest + emerald).
-- Live brand accent switching (`ui_theme_set_accent`) and global corner-radius scaling (`ui_theme_set_radius_scale`) with automatic WCAG contrast foreground calculation (`ui_contrast_text`).
+- Live brand accent switching (`ui_theme_apply_accent`) and global corner-radius scaling (`ui_theme_apply_radius`) with automatic WCAG contrast foreground calculation (`ui_contrast_text`).
 - Dual-layer ambient + key CSS box shadows (`shadow_xs`..`shadow_xl`), focus spread rings, per-corner radii, and multi-stop linear & radial gradients.
-- Frame-rate-independent animations: `ui_animate()` (6 easing curves), `ui_spring()` (sub-stepped damped harmonic oscillator), and `ui_animate_color()`.
+- Frame-rate-independent animations: `ui_animate()` (5 easing curves), `ui_spring()` (sub-stepped damped harmonic oscillator), and `ui_animate_color()`.
 
 ### 4. Complete Modern Widget & Data Visualization Suite
 - **Typography & Media**: `ui_h1`, `ui_h2`, `ui_h3`, `ui_text`, `ui_label`, `ui_code`, `ui_kbd`, `ui_divider`, and **50 built-in crisp Lucide-style vector icons** (`ui_icon`).
@@ -152,7 +153,7 @@ For widgets, use `ui_image_ex()` for object-fit, UV sub-rectangles, tint, radius
 
 ## Phase 2: Internationalization, Pro Widgets, Accessibility & Feedback (in progress)
 
-The Phase 2 request is tracked in [`docs/phase2-implementation.md`](docs/phase2-implementation.md). In addition to spatial focus, fixed-height virtual lists, feedback hooks and accessibility preferences, the core now exposes semantic roles/state/actions and a queryable accessibility snapshot. Selectable static text reports selection and can be copied; text fields support queued accessibility value replacement. The Win32 backend has a UI Automation provider for tree navigation, bounds, focus/structure/property events and common invoke, value, toggle, range and expand/collapse patterns; it cross-compiles for Win64. The macOS backend source implements an `NSAccessibilityElement` tree with roles, values, state and actions, but it has not been compiled on this host.
+The Phase 2 work is tracked in this section. In addition to spatial focus, fixed-height virtual lists, feedback hooks and accessibility preferences, the core now exposes semantic roles/state/actions and a queryable accessibility snapshot. Selectable static text reports selection and can be copied; text fields support queued accessibility value replacement. The Win32 backend has a UI Automation provider for tree navigation, bounds, focus/structure/property events and common invoke, value, toggle, range and expand/collapse patterns; it cross-compiles for Win64. The macOS backend source implements an `NSAccessibilityElement` tree with roles, values, state and actions, but it has not been compiled on this host.
 
 Phase 2 is **still in progress**. PlutoVG and OpenGL use the vendored static HarfBuzz/FriBidi bridge for shaping, bidi runs, and bundled DejaVu/Noto fallback fonts, including a Noto Sans Devanagari subset; tests cover Latin, Arabic/Hebrew directionality, Japanese, monochrome emoji, Devanagari conjunct shaping, and mixed-script wrapping. A PlutoVG visual regression image is generated at `snapshots/11_phase2_text_scripts_pvg.png`. The core API remains C99, and the Linux standalone targets remain statically linked. The Unicode 17.0 GraphemeBreakTest passes all 766 vectors / 1,391 boundary checks. Regressions verify selected-preedit highlighting in both single-line input and multiline textarea. Broader script-by-script visual acceptance and color emoji remain outstanding. The macOS Objective-C changes have not been compiled on this Linux host, and neither native accessibility adapter has been exercised with VoiceOver or Narrator. UIA TextPattern/NSAccessibility text-range selection, browser semantic-DOM export, Linux AT-SPI, rich inline text, several advanced widgets, and end-to-end platform acceptance tests also remain outstanding.
 
@@ -203,7 +204,7 @@ vellum/
 │   ├── main_wasm.c           # WebAssembly launcher for Vellum Studio
 │   └── main_snapshot.c       # Cairo + PlutoVG HiDPI PNG/SVG snapshots
 ├── tests/
-│   ├── test_vellum.c         # 290-assertion C99 core suite (GCC + Clang ASan/UBSan)
+│   ├── test_vellum.c         # 291-assertion C99 core suite (GCC + Clang ASan/UBSan)
 │   ├── test_text_shaper.c    # HarfBuzz/BiDi, fallback-font and measurement regression tests
 │   ├── test_grapheme_break.c # Unicode 17.0 official grapheme-boundary conformance harness
 │   └── test_phase1_backends.c # Assets, PlutoVG/GL shaping, mixed-script wrapping, and EGL integration tests (48 assertions)
@@ -212,7 +213,7 @@ vellum/
 ├── web/fonts/                # Embedded UI/fallback fonts, attributions and license notices
 ├── snapshots/                # Cairo/PlutoVG/GL HiDPI PNGs and vector SVG export
 ├── third_party/              # PlutoVG/PlutoSVG, WebP decoder, HarfBuzz and FriBidi sources
-├── docs/API_GUIDE.md         # CSS-to-Vellum mapping, widget cookbook & backend porting guide
+├── docs/README.md            # Full documentation index; start here
 ├── Makefile                  # Build/test/snapshot targets, including static and WASM outputs
 └── CMakeLists.txt            # Cross-platform core/assets/GL/platform CMake build + CTest
 ```

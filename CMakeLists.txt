@@ -169,3 +169,37 @@ if(VELLUM_BUILD_SDL2)
         target_link_libraries(hello_world PRIVATE vellum_sdl2_cairo)
     endif()
 endif()
+
+# 7. Installation (headers + static libraries)
+#
+# `cmake --install build --prefix <dir>` installs every library target that was
+# built. Applications and tests are intentionally not installed.
+include(GNUInstallDirs)
+
+install(FILES
+    include/vellum.h
+    include/vellum_assets.h
+    include/vellum_backends.h
+    include/vellum_gpu.h
+    include/vellum_platform.h
+    include/vellum_standalone.h
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+if(TARGET vellum)
+    install(TARGETS vellum ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+endif()
+
+foreach(_vellum_lib
+        vellum_assets
+        vellum_gl
+        vellum_platform
+        vellum_text_shaper
+        vellum_harfbuzz
+        vellum_fribidi
+        vellum_fonts
+        vellum_sdl2_cairo)
+    if(TARGET ${_vellum_lib})
+        install(TARGETS ${_vellum_lib} ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
+    endif()
+endforeach()
